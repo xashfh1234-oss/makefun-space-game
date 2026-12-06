@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vespera Drift — Deep Space Exploration</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="viewport">
+    <canvas id="space-canvas"></canvas>
+
+    <!-- Top Astronavigation Telemetry Bar -->
+    <header id="hud-top" class="glass-panel">
+      <div class="brand-cluster">
+        <span class="ship-callsign">RV SOLIS-IV</span>
+        <span id="sector-label" class="sector-pill">SECTOR 1 · VESPERA RIM</span>
+      </div>
+
+      <div class="telemetry-cluster">
+        <div class="gauge" id="gauge-fuel">
+          <div class="gauge-head">
+            <span class="gauge-label">FUEL</span>
+            <span id="fuel-value" class="gauge-val">100 / 100</span>
+          </div>
+          <div class="gauge-track"><div id="fuel-fill" class="gauge-fill fuel"></div></div>
+        </div>
+
+        <div class="gauge" id="gauge-hull">
+          <div class="gauge-head">
+            <span class="gauge-label">HULL</span>
+            <span id="hull-value" class="gauge-val">100%</span>
+          </div>
+          <div class="gauge-track"><div id="hull-fill" class="gauge-fill hull"></div></div>
+        </div>
+
+        <div class="stat-pill">
+          <span class="stat-label">DATA</span>
+          <span id="data-value" class="stat-val amber">0</span>
+        </div>
+
+        <div class="stat-pill">
+          <span class="stat-label">SURVEYED</span>
+          <span id="survey-value" class="stat-val cyan">0 / 0</span>
+        </div>
+
+        <div class="stat-pill">
+          <span class="stat-label">RELICS</span>
+          <span id="relic-value" class="stat-val violet">0 / 3</span>
+        </div>
+      </div>
+
+      <div class="actions-cluster">
+        <button id="btn-scan" class="hud-btn primary" title="Emit Lidar Scan Pulse (Space)">SCAN [SPACE]</button>
+        <button id="btn-audio" class="hud-btn" title="Toggle Audio">AUDIO: ON</button>
+      </div>
+    </header>
+
+    <!-- Discovery Toast Banner -->
+    <div id="discovery-banner" class="discovery-banner hidden">
+      <div class="discovery-tag" id="discovery-tag">NEW DISCOVERY</div>
+      <div class="discovery-title" id="discovery-title">Relic Monolith Decoded</div>
+      <div class="discovery-detail" id="discovery-detail">+45 Data · Fuel Refinery blueprint unlocked</div>
+    </div>
+
+    <!-- Right-Side Expedition Log Drawer -->
+    <aside id="log-panel" class="glass-panel">
+      <div class="panel-header">
+        <span class="panel-title">EXPEDITION LOG</span>
+        <span id="log-count" class="panel-badge">0 ENTRIES</span>
+      </div>
+      <div id="mission-tracker" class="mission-box">
+        <div class="mission-label">ACTIVE OBJECTIVE</div>
+        <div id="mission-text" class="mission-text">Scan nearby worlds, recover 3 Ancient Relics, and reach the Helios Gate.</div>
+      </div>
+      <ul id="log-list" class="log-list"></ul>
+    </aside>
+
+    <!-- Bottom-Left Radar Minimap & Controls -->
+    <div id="bottom-left">
+      <div id="radar-box" class="glass-panel">
+        <canvas id="radar-canvas" width="168" height="168"></canvas>
+        <div class="radar-caption">
+          <span>ORBITAL RADAR</span>
+          <span id="coords-label">0, 0 AU</span>
+        </div>
+      </div>
+      <div id="controls-bar" class="glass-panel">
+        <span><kbd>W/A/S/D</kbd> Thrust &amp; Steer</span>
+        <span><kbd>SHIFT</kbd> Boost</span>
+        <span><kbd>X</kbd> Dampers</span>
+        <span><kbd>SPACE</kbd> Lidar Scan</span>
+        <span><kbd>E</kbd> Survey / Dock</span>
+      </div>
+    </div>
+
+    <!-- Contextual Orbit / Dock Prompt -->
+    <div id="orbit-prompt" class="orbit-prompt hidden">
+      <span id="orbit-prompt-text">Press [E] to Survey Planet</span>
+    </div>
+
+    <!-- Planetary Survey & Ship Upgrade Modal -->
+    <section id="survey-modal" class="glass-panel survey-modal hidden">
+      <div class="survey-header">
+        <div>
+          <div id="survey-type" class="survey-type">PELAGIC REEF</div>
+          <h2 id="survey-name" class="survey-name">Thalassa-IV</h2>
+        </div>
+        <button id="btn-close-survey" class="hud-btn">UNDOCK [E]</button>
+      </div>
+      <p id="survey-desc" class="survey-desc"></p>
+      <div id="survey-metrics" class="survey-metrics"></div>
+      <div id="survey-actions" class="survey-actions"></div>
+      <div class="upgrade-section">
+        <div class="upgrade-header">SHIP SYSTEMS FABRICATOR</div>
+        <div id="upgrade-list" class="upgrade-list"></div>
+      </div>
+    </section>
+
+    <!-- Title / Victory / Stranded Overlay -->
+    <div id="overlay-screen" class="overlay-screen">
+      <div class="overlay-card glass-panel">
+        <div class="overlay-kicker" id="overlay-kicker">DEEP SPACE RECONNAISSANCE</div>
+        <h1 class="overlay-title" id="overlay-title">VESPERA DRIFT</h1>
+        <p class="overlay-subtitle" id="overlay-subtitle">
+          Pilot the survey vessel <strong>RV Solis-IV</strong> through three uncharted star sectors.
+          Manage your fuel and inertial drift, pulse your lidar scanner to uncover hidden worlds and derelict beacons,
+          synthesize upgrades in orbit, and awaken the <strong>Helios Gate</strong>.
+        </p>
+        <div id="overlay-stats" class="overlay-stats hidden"></div>
+        <div class="overlay-buttons">
+          <button id="btn-launch" class="hud-btn primary large">LAUNCH EXPEDITION</button>
+          <button id="btn-new-seed" class="hud-btn large">NEW STAR CHART</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/game.js"></script>
+</body>
+</html>
