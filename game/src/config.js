@@ -135,7 +135,7 @@ export const UPGRADES = [
     name: 'Deep Lidar Array',
     cost: 40,
     maxLevel: 3,
-    summary: '+260 scan range & reveal beacons',
+    summary: '+260 scan range & faster ping',
   },
   {
     id: 'tank',

@@ -119,7 +119,7 @@ const surveyHandlers = {
     }
   },
   onRefuelPlanet(planet) {
-    if (planet.refueled) return;
+    if (planet.refueled || ship.fuel >= ship.maxFuel) return;
     planet.refueled = true;
     ship.fuel = Math.min(ship.maxFuel, ship.fuel + planet.biome.fuelYield);
     audio.playRefuel();
@@ -141,11 +141,11 @@ function recoverBeacon(beacon) {
   ship.data += beacon.dataYield;
   ship.fuel = Math.min(ship.maxFuel, ship.fuel + beacon.fuelYield);
   // Reveal 2 closest unscanned planets
-  for (const p of sector.planets) {
-    if (!p.scanned) {
-      p.scanned = true;
-      break;
-    }
+  const unscanned = sector.planets
+    .filter((p) => !p.scanned)
+    .sort((a, b) => Math.hypot(a.x - beacon.x, a.y - beacon.y) - Math.hypot(b.x - beacon.x, b.y - beacon.y));
+  for (const p of unscanned.slice(0, 2)) {
+    p.scanned = true;
   }
   audio.playDiscoveryChord(false);
   logbook.add('discovery', `BEACON · ${beacon.name}`, `Recovered +${beacon.dataYield} Data, +${beacon.fuelYield} Fuel, and star-chart coordinates.`);
@@ -166,6 +166,11 @@ function engageGate(gate) {
       <div class="metric-card"><div class="metric-k">RELICS</div><div class="metric-v">${ship.relics} / 3</div></div>
     `;
     hud.showOverlay('victory', statsHtml);
+    return;
+  }
+
+  if (!gate.isFinal && ship.relics < sectorIndex + 1) {
+    hud.showBanner('WARP GATE LOCKED', 'Sector Relic Required', `Recover this sector's Relic Monolith before warping (${ship.relics}/${sectorIndex + 1}).`);
     return;
   }
 
@@ -322,7 +327,12 @@ function loop(now) {
       hud.showBanner(tag, title, detail);
     });
 
-    if (ship.hull <= 0 || (ship.fuel <= 0 && Math.hypot(ship.vx, ship.vy) < 4 && !ship.inNebula)) {
+    const canRefuelHere = Boolean(
+      ship.orbitTarget &&
+      ((ship.orbitTarget.kind === 'planet' && !ship.orbitTarget.ref.refueled) ||
+       (ship.orbitTarget.kind === 'beacon' && !ship.orbitTarget.ref.recovered))
+    );
+    if (ship.hull <= 0 || (ship.fuel <= 0 && Math.hypot(ship.vx, ship.vy) < 4 && !ship.inNebula && !canRefuelHere)) {
       mode = 'stranded';
       const statsHtml = `
         <div class="metric-card"><div class="metric-k">DATA COLLECTED</div><div class="metric-v">${Math.round(ship.data)}</div></div>
